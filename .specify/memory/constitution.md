@@ -1,50 +1,161 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Version change: 1.0.1 → 1.1.0 (MINOR)
+Modified principles:
+  - I. Mobile-First UX: Added simplicity mandate, softened
+    haptic feedback from MUST to SHOULD
+Added sections:
+  - Project identity statement (tracking tool, not game
+    replacement)
+Removed sections: None
+Templates requiring updates:
+  - .specify/templates/plan-template.md        ✅ no update needed
+  - .specify/templates/spec-template.md        ✅ no update needed
+  - .specify/templates/tasks-template.md       ✅ no update needed
+  - .specify/templates/checklist-template.md   ✅ no update needed
+  - .specify/templates/agent-file-template.md  ✅ no update needed
+Follow-up TODOs: None
+-->
+
+# No-Chip Everywhere Constitution
+
+No-Chip Everywhere is a **scoring and in-game currency tracker**
+for real-life card games. It does NOT replace the physical game
+itself — players still use real cards and sit at a real table.
+The app replaces only the chips, score sheets, and mental math.
+It MUST be simple but polished.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Mobile-First UX
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The app MUST feel equal to or better than using physical poker
+chips. Every interaction — buying in, betting, splitting pots,
+settling up — MUST be completable in fewer taps than the
+physical equivalent.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- UI elements MUST be large enough for one-handed use and
+  usable in low-light environments (typical card game setting).
+- Score/stake/ledger state MUST be visible at a glance without
+  scrolling or navigating away from the game screen.
+- The app MUST be simple but polished: minimal screens,
+  zero configuration friction, and intuitive enough that
+  90% of users can play without instructions.
+- Haptic and audio feedback SHOULD accompany chip movements
+  to replicate the tactile satisfaction of physical chips.
+- Latency between a user action and its on-screen result MUST
+  be under 200ms on a stable connection.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Real-Time Rooms
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+All players are physically co-located. The app provides a
+digital overlay for score tracking, not a remote play platform.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- A host MUST be able to create a room and share a join code
+  within 10 seconds of opening the app.
+- Players MUST be able to join a room with the code in under 3
+  taps.
+- There MUST NOT be a discovery lobby or matchmaking system.
+  Room codes are shared in person.
+- Room state (scores, ledger, turn order) MUST sync across all
+  connected devices within 500ms.
+- The app MUST handle temporary disconnections gracefully;
+  a player reconnecting within 60 seconds MUST see current
+  state without data loss.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Game Extensibility
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The architecture MUST support adding new card games without
+modifying the core room/ledger/scoring infrastructure.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Each game type MUST be implemented as a self-contained module
+  that plugs into a shared game engine interface.
+- The shared interface MUST cover: player actions, scoring/
+  betting rules, round lifecycle, and stake/pot management.
+- Adding a new game MUST NOT require changes to room
+  management, ledger, or user-facing shell components.
+- Initial launch targets Poker. Blackjack MUST be the first
+  extension to validate the plugin architecture.
+
+### IV. Monorepo TypeScript
+
+All code — frontend, backend, and shared logic — lives in a
+single TypeScript monorepo.
+
+- The monorepo MUST use a workspace manager (e.g., npm/yarn/
+  pnpm workspaces or Turborepo) for dependency management.
+- Shared types and game logic MUST live in dedicated packages
+  importable by both frontend and backend.
+- Frontend MUST use React Native for cross-platform mobile
+  delivery (iOS + Android from a single codebase).
+- Backend/real-time layer MUST use Firebase (free tier) or an
+  equivalent serverless real-time database.
+- Strict TypeScript (`strict: true`) MUST be enforced across
+  all packages. No `any` types except with explicit
+  justification.
+
+### V. Cost-Conscious
+
+The app MUST be viable on free-tier infrastructure for early
+users and monetize through ads.
+
+- Firebase usage MUST stay within free-tier limits for the
+  first 1,000 monthly active users.
+- Ad integration MUST be non-intrusive: ads MUST NOT appear
+  during active gameplay. Interstitial ads are permitted only
+  between games or during natural pauses.
+- No paid features are planned for v1. All functionality MUST
+  be available to all users.
+- Third-party dependencies MUST be evaluated for bundle size
+  impact; the app install size SHOULD stay under 50 MB.
+
+## Technology Constraints
+
+- **Language**: TypeScript (strict mode) across all packages.
+- **Frontend**: React Native (Expo or bare workflow).
+- **Backend**: Firebase Realtime Database or Firestore for
+  real-time sync; Firebase Auth for anonymous or simple sign-in.
+- **Monorepo**: Single repository with workspace-based package
+  management.
+- **CI/CD**: Builds MUST pass lint, type-check, and tests
+  before merge.
+- **Platforms**: iOS and Android. Web is not a v1 target.
+- **Ads SDK**: A lightweight, React Native-compatible ads SDK
+  (e.g., Google AdMob via react-native-google-mobile-ads).
+
+## Development Workflow
+
+- Feature specs, plans, and task lists MUST live in the repo
+  under `specs/[###-feature-name]/` and be version-controlled
+  alongside the code they describe.
+- All features MUST begin with a spec (`/speckit.specify`)
+  before implementation.
+- Game modules MUST include at least unit tests for scoring
+  rules and round lifecycle.
+- PRs MUST pass lint (`eslint`), type-check (`tsc --noEmit`),
+  and all tests before merge.
+- Commits MUST follow Conventional Commits format.
+- Feature branches MUST be short-lived (< 1 week) and target
+  `main`.
+- The ledger/scoring engine MUST have integration tests
+  verifying multi-device state consistency.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution is the highest-authority document for the
+No-Chip Everywhere project. All design decisions, code reviews,
+and architectural choices MUST comply with the principles above.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- **Amendments** require: (1) a written proposal describing the
+  change and rationale, (2) an updated constitution version
+  following semver, and (3) a propagation check across all
+  `.specify/templates/` files.
+- **Version policy**: MAJOR for principle removals or
+  redefinitions, MINOR for new principles or material
+  expansions, PATCH for clarifications and wording fixes.
+- **Compliance**: Every PR review MUST include a constitution
+  compliance check. Violations MUST be flagged and resolved
+  before merge.
+
+**Version**: 1.1.0 | **Ratified**: 2026-02-25 | **Last Amended**: 2026-02-25
